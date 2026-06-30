@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Campus Pulse - Student Feedback</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 24px 28px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+            max-width: 480px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+            color: #111827;
+        }
+
+        p.subtitle {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 140px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            padding: 10px 12px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+        button {
+            margin-top: 1rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .status.success {
+            color: #16a34a;
+        }
+
+        .status.error {
+            color: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>Campus Pulse – Feedback</h1>
+        <p class="subtitle">
+            Share your honest experience in simple text. Your principal will only see analysis, not your raw comments.
+        </p>
+        <form id="feedbackForm">
+            <label for="feedback">Your feedback</label>
+            <textarea id="feedback" name="feedback" required
+                placeholder="Example: The hostel wifi is very slow in the evenings and the mess food is often cold."></textarea>
+            <button type="submit" id="submitBtn">Submit feedback</button>
+            <div id="status" class="status"></div>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('feedbackForm');
+        const statusDiv = document.getElementById('status');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const text = document.getElementById('feedback').value.trim();
+            if (!text) {
+                statusDiv.textContent = 'Please write some feedback.';
+                statusDiv.className = 'status error';
+                return;
+            }
+
+            submitBtn.disabled = true;
+            statusDiv.textContent = 'Sending...';
+            statusDiv.className = 'status';
+
+            try {
+                const response = await fetch('http://localhost:8080/api/feedback', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Server error');
+                }
+
+                document.getElementById('feedback').value = '';
+                statusDiv.textContent = 'Thank you! Your feedback has been recorded.';
+                statusDiv.className = 'status success';
+            } catch (err) {
+                statusDiv.textContent = 'Could not send feedback. Please try again.';
+                statusDiv.className = 'status error';
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>
